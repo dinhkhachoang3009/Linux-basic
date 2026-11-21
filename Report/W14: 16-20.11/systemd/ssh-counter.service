@@ -1,0 +1,8 @@
+# Khai báo: chạy ssh_counter.sh, chạy xong tắt (timer gọi mỗi 30s).
+[Unit]
+Description=Parse SSH journal into textfile metrics for node_exporter
+After=network.target node_exporter.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ssh_counter.sh

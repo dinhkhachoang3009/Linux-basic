@@ -1,0 +1,32 @@
+# Luật alert:
+# - SSH login > 3 lần trong 5 phút → alert "SSH đăng nhập liên tục".
+# - Dò SSH > 30 lần trong 5 phút (mọi IP) → nghi brute force phân tán → alert.
+# - 1 IP dò SSH > 10 lần trong 5 phút → nghi brute force từ 1 nguồn → alert.
+# Alert được Grafana đẩy về Telegram.
+
+groups:
+  - name: ssh-activity
+    rules:
+      - alert: SSHAuthProbeSurge
+        expr: increase(ssh_auth_failures_total[5m]) > 30
+        labels:
+          severity: warning
+        annotations:
+          summary: "Dò SSH bất thường (brute-force khả nghi)"
+          description: "{{ $value }} lần dò/xác thực SSH thất bại trong 5 phút gần nhất."
+
+      - alert: HighSSHLoginActivity
+        expr: increase(ssh_logins_total[5m]) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "SSH đăng nhập liên tục"
+          description: "{{ $value }} lần login SSH thành công trong 5 phút gần nhất."
+
+      - alert: SSHBruteForceSingleIP
+        expr: increase(ssh_probe_ips_total[5m]) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "1 IP dò SSH liên tục (brute-force từ 1 nguồn)"
+          description: "IP {{ $labels.ip }} dò/đã thất bại {{ $value }} lần trong 5 phút."

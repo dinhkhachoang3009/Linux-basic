@@ -1,0 +1,18 @@
+# Node Exporter chạy trực tiếp trên host VM1 để đo chỉ số VM + đọc log SSH mà container không thấy được.
+[Unit]
+Description=Node Exporter (host metrics for Prometheus)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+ExecStart=/usr/local/bin/node_exporter --web.listen-address=:9100 --collector.textfile.directory=/var/lib/node_exporter
+Restart=on-failure
+NoNewPrivileges=true
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/node_exporter
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+# global: chu kỳ làm việc — lấy metric mỗi 15s, đánh giá alert mỗi 15s.
+# rule_files: đường dẫn tới file chứa luật alert (alert_rules.yml).
+# scrape_configs: danh sách nguồn cần lấy metric — node-exporter (host:9100) và cadvisor (host:8081).
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml
+
+scrape_configs:
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
