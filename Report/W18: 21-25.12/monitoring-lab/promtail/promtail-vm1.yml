@@ -1,0 +1,24 @@
+# W18 — Promtail running INSIDE the compose stack on vm1 (grafana/promtail image), tailing vm1's own logs.
+# Pushes via compose-internal DNS: http://loki:3100
+server:
+  http_listen_port: 9080
+
+positions:
+  filename: /positions/positions.yaml   # promtail_data volume — a recreated container doesn't re-read old lines
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: vm1-system
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: syslog
+          host: vm1
+          __path__: /var/log/syslog
+      - targets: [localhost]
+        labels:
+          job: auth
+          host: vm1
+          __path__: /var/log/auth.log

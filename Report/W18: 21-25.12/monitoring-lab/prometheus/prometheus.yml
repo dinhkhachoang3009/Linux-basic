@@ -1,0 +1,36 @@
+# W18 — Prometheus: scrapes node-exporter on all 3 VMs, each target carries a `host` label
+# so dashboards and alerts can use server NAMES (vm1/vm2/vm3) instead of raw IPs.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alert_rules.yml      # W14 — SSH rules (unchanged)
+  - /etc/prometheus/node_alerts.yml      # W17 — node-health rules (unchanged)
+  - /etc/prometheus/w18_alert_rules.yml  # W18 — monitoring capstone
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]   # compose-internal DNS
+
+scrape_configs:
+  - job_name: prometheus          # scrape itself
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+        labels:
+          host: vm1
+      - targets: ["10.0.0.220:9100"]
+        labels:
+          host: vm2
+      - targets: ["10.0.0.48:9100"]
+        labels:
+          host: vm3
+
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["host.docker.internal:8081"]

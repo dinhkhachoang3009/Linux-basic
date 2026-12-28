@@ -1,0 +1,19 @@
+# W18 — Promtail as a systemd service on vm2 + vm3.
+# Install: binary at /usr/local/bin/promtail, config at /etc/promtail/config.yml (that machine's promtail-vmX.yml).
+[Unit]
+Description=Promtail — tails this machine's logs and ships them to Loki (vm1)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=promtail
+Group=promtail
+# the adm group is required to read /var/log/syslog, auth.log and the nginx logs (mode 0640, group adm)
+SupplementaryGroups=adm
+Type=simple
+ExecStart=/usr/local/bin/promtail -config.file=/etc/promtail/config.yml
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

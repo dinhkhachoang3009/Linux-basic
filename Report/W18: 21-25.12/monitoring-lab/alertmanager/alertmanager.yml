@@ -1,0 +1,32 @@
+# W18 — Alertmanager: grouping, inhibition, delivery to Telegram
+# ⚠️ On deploy: fill in YOUR bot token + chat id — never commit real credentials to the repo.
+global:
+  resolve_timeout: 1m
+
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+route:
+  receiver: telegram
+  group_by: ['alertname', 'host']   # one notification per alert type per server
+  group_wait: 5s
+  group_interval: 30s
+  repeat_interval: 4h
+
+inhibit_rules:
+  # if Nginx is dead on a host, don't also page about that host's CPU
+  - source_matchers:
+      - alertname = "NginxServiceDown"
+    target_matchers:
+      - alertname =~ "HighCPUUsage"
+    equal: ['host']
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - api_url: 'https://api.telegram.org'
+        bot_token: '<YOUR_BOT_TOKEN>'   # raw token, WITHOUT the leading "bot" word
+        chat_id: 123456789              # plain integer, NEVER inside quotes
+        send_resolved: true             # sends the ✅ message once the incident clears
+        parse_mode: 'Markdown'
+        message: '{{ template "telegram.w18" . }}'

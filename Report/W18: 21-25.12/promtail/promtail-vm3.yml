@@ -1,0 +1,24 @@
+# W18 — Promtail on vm3 (the WORKER): system logs.
+# Deploy: copy this file to vm3 as /etc/promtail/config.yml
+server:
+  http_listen_port: 9080
+
+positions:
+  filename: /var/lib/promtail/positions.yaml
+
+clients:
+  - url: http://10.0.0.97:3100/loki/api/v1/push   # Loki on vm1 (private IP)
+
+scrape_configs:
+  - job_name: vm3-system
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: syslog
+          host: vm3
+          __path__: /var/log/syslog
+      - targets: [localhost]
+        labels:
+          job: auth
+          host: vm3
+          __path__: /var/log/auth.log

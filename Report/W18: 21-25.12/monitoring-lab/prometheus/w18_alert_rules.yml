@@ -1,0 +1,29 @@
+# W18 — the three alerts of the monitoring capstone
+groups:
+  - name: w18-capstone
+    rules:
+      # 1) CPU > 80% — fires after the condition holds continuously for 3 minutes
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg by (host, instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU usage has been above 80% for 3 minutes"
+
+      # 2) Root filesystem usage above 85%
+      - alert: RootDiskUsageHigh
+        expr: (100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) > 85
+        labels:
+          severity: critical
+        annotations:
+          summary: "Root filesystem usage is above 85%"
+
+      # 3) The Nginx service (on vm2 — the gateway) is down
+      #    Requires --collector.systemd on vm2's node_exporter (see systemd/node_exporter-vm2.service)
+      - alert: NginxServiceDown
+        expr: node_systemd_unit_state{name="nginx.service", state="active"} == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "nginx.service is not running"

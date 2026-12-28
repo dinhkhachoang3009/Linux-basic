@@ -1,0 +1,37 @@
+# W18 — Promtail on vm2 (the GATEWAY): system logs + Nginx logs (load balancer).
+# Deploy: copy this file to vm2 as /etc/promtail/config.yml
+server:
+  http_listen_port: 9080
+
+positions:
+  filename: /var/lib/promtail/positions.yaml
+
+clients:
+  - url: http://10.0.0.97:3100/loki/api/v1/push   # Loki on vm1 (private IP)
+
+scrape_configs:
+  - job_name: vm2-system
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: syslog
+          host: vm2
+          __path__: /var/log/syslog
+      - targets: [localhost]
+        labels:
+          job: auth
+          host: vm2
+          __path__: /var/log/auth.log
+
+  - job_name: vm2-nginx
+    static_configs:
+      - targets: [localhost]
+        labels:
+          job: nginx_access
+          host: vm2
+          __path__: /var/log/nginx/access.log
+      - targets: [localhost]
+        labels:
+          job: nginx_error
+          host: vm2
+          __path__: /var/log/nginx/error.log

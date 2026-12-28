@@ -1,0 +1,18 @@
+# W18 — Node Exporter on vm2, the build with the systemd collector enabled.
+# vm1/vm3 keep their original node_exporter.service; only vm2 needs --collector.systemd
+# to expose node_systemd_unit_state for the "Nginx down" alert.
+# (unit-include filters to the services we care about, keeping the series count small)
+[Unit]
+Description=Node Exporter (vm2) — machine metrics + systemd unit states
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=node_exporter
+Group=node_exporter
+Type=simple
+ExecStart=/usr/local/bin/node_exporter --collector.systemd --collector.systemd.unit-include="(nginx|ssh|promtail)\.service"
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
